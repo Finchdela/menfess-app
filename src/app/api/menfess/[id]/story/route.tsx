@@ -1,13 +1,13 @@
 ﻿import { ImageResponse } from 'next/og';
 import { NextRequest, NextResponse } from 'next/server';
-import { listMenfess } from '@/lib/store';
+import { getMenfessById } from '@/lib/store';
 
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const item = listMenfess().find((m) => m.id === id);
+  const item = await getMenfessById(id);
 
   if (!item) {
     return NextResponse.json(
@@ -134,3 +134,4 @@ export async function GET(
     }
   );
 }
+

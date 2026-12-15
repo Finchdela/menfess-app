@@ -6,7 +6,7 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   const { id } = await context.params;
-  const updated = likeMenfess(id);
+  const updated = await likeMenfess(id);
 
   if (!updated) {
     return NextResponse.json(
@@ -17,3 +17,4 @@ export async function POST(
 
   return NextResponse.json({ item: updated });
 }
+

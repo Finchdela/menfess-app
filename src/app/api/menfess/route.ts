@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const category = searchParams.get('category') ?? undefined;
   const q = searchParams.get('q') ?? undefined;
 
-  const items = listMenfess(category, q);
+  const items = await listMenfess(category, q);
   return NextResponse.json({ items });
 }
 
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const item = createMenfess({ to, category, message, song });
+    const item = await createMenfess({ to, category, message, song });
     return NextResponse.json({ item }, { status: 201 });
   } catch {
     return NextResponse.json(
@@ -49,3 +49,4 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
