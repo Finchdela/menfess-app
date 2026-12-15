@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from 'react';
 import {
+  Download,
   Heart,
+  Share2,
   MessageSquarePlus,
   Music,
   Search,
@@ -49,6 +51,8 @@ export default function HomePage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
+  const [publishingId, setPublishingId] = useState<string | null>(null);
+  const [igStatus, setIgStatus] = useState<Record<string, string>>({});
 
   async function fetchMenfess(cat = activeCategory, q = searchQuery) {
     setLoading(true);
@@ -116,6 +120,32 @@ export default function HomePage() {
       await fetch(`/api/menfess/${id}/like`, { method: 'POST' });
     } catch {
       // Revert if failed
+    }
+  }
+
+  async function handlePublishIg(id: string) {
+    setPublishingId(id);
+    setIgStatus((prev) => ({ ...prev, [id]: 'Mengirim ke IG Story...' }));
+    try {
+      const res = await fetch(`/api/menfess/${id}/publish-ig`, {
+        method: 'POST',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setIgStatus((prev) => ({
+          ...prev,
+          [id]: data.error || 'Gagal post ke IG.',
+        }));
+        return;
+      }
+      setIgStatus((prev) => ({
+        ...prev,
+        [id]: 'Berhasil dipost ke IG Story!',
+      }));
+    } catch {
+      setIgStatus((prev) => ({ ...prev, [id]: 'Error jaringan.' }));
+    } finally {
+      setPublishingId(null);
     }
   }
 
@@ -304,7 +334,7 @@ export default function HomePage() {
                   {item.message}
                 </p>
 
-                <div className="mt-4 flex items-center justify-between border-t border-zinc-800/60 pt-3">
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-zinc-800/60 pt-3">
                   {item.song ? (
                     <div className="inline-flex items-center gap-1.5 text-xs text-zinc-400">
                       <Music className="h-3.5 w-3.5 text-rose-400" />
@@ -314,22 +344,51 @@ export default function HomePage() {
                     <span />
                   )}
 
-                  <button
-                    onClick={() => handleLike(item.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
-                      likedIds[item.id]
-                        ? 'bg-rose-500/15 text-rose-400'
-                        : 'text-zinc-400 hover:bg-zinc-800 hover:text-rose-400'
-                    }`}
-                  >
-                    <Heart
-                      className={`h-3.5 w-3.5 ${
-                        likedIds[item.id] ? 'fill-rose-400' : ''
+                  <div className="flex items-center gap-1.5">
+                    <a
+                      href={`/api/menfess/${item.id}/story`}
+                      download={`menfess-${item.id}.png`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      IG Story
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => handlePublishIg(item.id)}
+                      disabled={publishingId === item.id}
+                      className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium text-zinc-400 transition hover:bg-zinc-800 hover:text-pink-400 disabled:opacity-50"
+                    >
+                      <Share2 className="h-3.5 w-3.5" />
+                      {publishingId === item.id ? 'Posting...' : 'Post IG'}
+                    </button>
+
+                    <button
+                      onClick={() => handleLike(item.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                        likedIds[item.id]
+                          ? 'bg-rose-500/15 text-rose-400'
+                          : 'text-zinc-400 hover:bg-zinc-800 hover:text-rose-400'
                       }`}
-                    />
-                    {item.likes}
-                  </button>
+                    >
+                      <Heart
+                        className={`h-3.5 w-3.5 ${
+                          likedIds[item.id] ? 'fill-rose-400' : ''
+                        }`}
+                      />
+                      {item.likes}
+                    </button>
+                  </div>
                 </div>
+
+                {igStatus[item.id] && (
+                  <p className="mt-2 text-right text-[11px] text-zinc-400">
+                    {igStatus[item.id]}
+                  </p>
+                )}
               </article>
             ))
           )}
@@ -338,3 +397,4 @@ export default function HomePage() {
     </div>
   );
 }
+
