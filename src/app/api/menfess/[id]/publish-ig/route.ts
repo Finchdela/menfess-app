@@ -1,10 +1,14 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
+import { isAdminAuthenticated } from '@/lib/auth';
 import { getMenfessById } from '@/lib/store';
 
 export async function POST(
   request: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   const { id } = await context.params;
   const item = await getMenfessById(id);
 
@@ -83,4 +87,5 @@ export async function POST(
     storyId: publishData.id,
   });
 }
+
 

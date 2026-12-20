@@ -1,8 +1,12 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
+import { isAdminAuthenticated } from '@/lib/auth';
 import { createMenfess, listMenfess } from '@/lib/store';
 import { MENFESS_CATEGORIES, MenfessCategory } from '@/lib/types';
 
 export async function GET(request: NextRequest) {
+  if (!(await isAdminAuthenticated())) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   const { searchParams } = new URL(request.url);
   const category = searchParams.get('category') ?? undefined;
   const q = searchParams.get('q') ?? undefined;
@@ -49,4 +53,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
 
